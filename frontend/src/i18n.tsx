@@ -264,6 +264,11 @@ const AR: Record<string, string> = {
   'Sales per day (last 30 days)': 'المبيعات اليومية (آخر 30 يومًا)',
   Light: 'فاتح',
   Dark: 'داكن',
+  None: 'بدون',
+  'Choose...': 'اختر...',
+  'No branch': 'بدون فرع',
+  'All employees': 'كل الموظفين',
+  'From warehouse...': 'من مخزن...',
 };
 
 const LangCtx = createContext<{ lang: Lang; setLang(l: Lang): void; t(s: string): string }>({

@@ -29,6 +29,7 @@ export function SuppliersPage() {
 }
 
 function SupplierForm({ initial, onClose }: { initial: Supplier | null; onClose(): void }) {
+  const { t } = useT();
   const qc = useQueryClient();
   const [f, setF] = useState({ name: initial?.name ?? '', email: initial?.email ?? '', phone: initial?.phone ?? '' });
   const save = useMutation({
@@ -52,6 +53,7 @@ function SupplierForm({ initial, onClose }: { initial: Supplier | null; onClose(
 interface LineDraft { productId: string; quantity: string; unitCost: string }
 
 function NewPoForm({ suppliers, products, onClose }: { suppliers: Supplier[]; products: Product[]; onClose(): void }) {
+  const { t } = useT();
   const qc = useQueryClient();
   const [supplierId, setSupplierId] = useState('');
   const [notes, setNotes] = useState('');
@@ -65,11 +67,11 @@ function NewPoForm({ suppliers, products, onClose }: { suppliers: Supplier[]; pr
   const valid = supplierId && lines.every((l) => l.productId && Number(l.quantity) > 0 && Number(l.unitCost) >= 0);
   return <Modal title="New purchase order" onClose={onClose} wide>
     <form onSubmit={(e) => { e.preventDefault(); save.mutate(); }} className="space-y-3">
-      <Field label="Supplier"><select className={inputCls} value={supplierId} onChange={(e) => setSupplierId(e.target.value)} required><option value="">Choose...</option>{suppliers.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></Field>
+      <Field label="Supplier"><select className={inputCls} value={supplierId} onChange={(e) => setSupplierId(e.target.value)} required><option value="">{t('Choose...')}</option>{suppliers.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></Field>
       <Field label="Notes (optional)"><input className={inputCls} value={notes} onChange={(e) => setNotes(e.target.value)} /></Field>
       <p className="text-sm font-semibold">Items</p>
       {lines.map((l, i) => <div key={i} className="flex items-end gap-2">
-        <Field label="Product"><select className={inputCls} value={l.productId} onChange={(e) => setLine(i, 'productId', e.target.value)} required><option value="">Choose...</option>{products.map((p) => <option key={p.id} value={p.id}>{p.sku} - {p.name}</option>)}</select></Field>
+        <Field label="Product"><select className={inputCls} value={l.productId} onChange={(e) => setLine(i, 'productId', e.target.value)} required><option value="">{t('Choose...')}</option>{products.map((p) => <option key={p.id} value={p.id}>{p.sku} - {p.name}</option>)}</select></Field>
         <Field label="Qty"><input className={inputCls} type="number" step="0.001" min="0.001" value={l.quantity} onChange={(e) => setLine(i, 'quantity', e.target.value)} required /></Field>
         <Field label="Unit cost"><input className={inputCls} type="number" step="0.01" min="0" value={l.unitCost} onChange={(e) => setLine(i, 'unitCost', e.target.value)} required /></Field>
         <Btn variant="danger" disabled={lines.length === 1} onClick={() => setLines(lines.filter((_, j) => j !== i))}>Remove</Btn></div>)}
@@ -79,6 +81,7 @@ function NewPoForm({ suppliers, products, onClose }: { suppliers: Supplier[]; pr
 }
 
 function PoDetail({ id, warehouses, products, onClose }: { id: string; warehouses: Warehouse[]; products: Product[]; onClose(): void }) {
+  const { t } = useT();
   const qc = useQueryClient();
   const canManage = useCan('purchasing:manage');
   const canReceive = useCan('purchasing:receive');
@@ -98,7 +101,7 @@ function PoDetail({ id, warehouses, products, onClose }: { id: string; warehouse
   const product = (pid: string) => products.find((p) => p.id === pid);
   const remaining = (itemId: string) => { const it = o.items?.find((i) => i.id === itemId); return it ? it.quantity - it.receivedQuantity : 0; };
   return <Modal title={`Purchase order #${o.number}`} onClose={onClose} wide>
-    <p className="mb-3 text-sm">Status: <Badge status={o.status} /> - Total: {fmt(o.total)} - Created {fmtDate(o.createdAt)}{o.notes ? ` - ${o.notes}` : ''}</p>
+    <p className="mb-3 text-sm">{t('Status')}: <Badge status={o.status} /> - {t('Total')}: {fmt(o.total)} - {t('Created')} {fmtDate(o.createdAt)}{o.notes ? ` - ${o.notes}` : ''}</p>
     <DataTable rows={o.items ?? []} cols={[
       { head: 'Product', cell: (i) => `${product(i.productId)?.sku ?? ''} ${product(i.productId)?.name ?? i.productId.slice(0, 8)}` },
       { head: 'Ordered', cell: (i) => fmt(i.quantity) },

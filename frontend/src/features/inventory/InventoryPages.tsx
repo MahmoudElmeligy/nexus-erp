@@ -8,6 +8,7 @@ import { useT } from '../../i18n';
 // ---------------- Products ----------------
 
 function ProductForm({ initial, categories, onClose }: { initial: Product | null; categories: Category[]; onClose(): void }) {
+  const { t } = useT();
   const qc = useQueryClient();
   const [f, setF] = useState({
     sku: initial?.sku ?? '', name: initial?.name ?? '', categoryId: initial?.categoryId ?? '',
@@ -28,7 +29,7 @@ function ProductForm({ initial, categories, onClose }: { initial: Product | null
     <form onSubmit={submit} className="grid gap-3 sm:grid-cols-2">
       {!initial && <Field label="SKU"><input className={inputCls} value={f.sku} onChange={set('sku')} required /></Field>}
       <Field label="Name"><input className={inputCls} value={f.name} onChange={set('name')} required /></Field>
-      <Field label="Category"><select className={inputCls} value={f.categoryId} onChange={set('categoryId')}><option value="">None</option>{categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></Field>
+      <Field label="Category"><select className={inputCls} value={f.categoryId} onChange={set('categoryId')}><option value="">{t('None')}</option>{categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></Field>
       <Field label="Unit (e.g. pcs, kg)"><input className={inputCls} value={f.unit} onChange={set('unit')} /></Field>
       <Field label="Cost price"><input className={inputCls} type="number" step="0.01" min="0" value={f.costPrice} onChange={set('costPrice')} /></Field>
       <Field label="Sale price"><input className={inputCls} type="number" step="0.01" min="0" value={f.salePrice} onChange={set('salePrice')} /></Field>
@@ -88,6 +89,7 @@ export function CategoriesPage() {
 // ---------------- Warehouses ----------------
 
 export function WarehousesPage() {
+  const { t } = useT();
   const qc = useQueryClient();
   const canManage = useCan('warehouses:manage');
   const [name, setName] = useState('');
@@ -102,7 +104,7 @@ export function WarehousesPage() {
     <PageHead title="Warehouses" />
     {canManage && <form onSubmit={(e) => { e.preventDefault(); create.mutate(); }} className="mb-4 flex max-w-xl gap-2">
       <input className={inputCls} placeholder="New warehouse name" value={name} onChange={(e) => setName(e.target.value)} required minLength={2} />
-      <select className={inputCls} value={branchId} onChange={(e) => setBranchId(e.target.value)}><option value="">No branch</option>{branches.data?.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</select>
+      <select className={inputCls} value={branchId} onChange={(e) => setBranchId(e.target.value)}><option value="">{t('No branch')}</option>{branches.data?.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</select>
       <Btn type="submit" disabled={create.isPending}>Add</Btn></form>}
     <ErrText error={create.error} />
     <DataTable rows={warehouses.data} cols={[
@@ -118,6 +120,7 @@ export function WarehousesPage() {
 type MoveKind = 'in' | 'out' | 'adjust' | 'transfer';
 
 function StockMoveForm({ kind, products, warehouses, onClose }: { kind: MoveKind; products: Product[]; warehouses: Warehouse[]; onClose(): void }) {
+  const { t } = useT();
   const qc = useQueryClient();
   const [f, setF] = useState({ productId: '', warehouseId: '', toWarehouseId: '', quantity: '', reason: '' });
   const save = useMutation({
@@ -135,9 +138,9 @@ function StockMoveForm({ kind, products, warehouses, onClose }: { kind: MoveKind
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setF({ ...f, [k]: e.target.value });
   return <Modal title={titles[kind]} onClose={onClose}>
     <form onSubmit={(e) => { e.preventDefault(); save.mutate(); }} className="space-y-3">
-      <Field label="Product"><select className={inputCls} value={f.productId} onChange={set('productId')} required><option value="">Choose...</option>{products.map((p) => <option key={p.id} value={p.id}>{p.sku} - {p.name}</option>)}</select></Field>
-      <Field label={kind === 'transfer' ? 'From warehouse' : 'Warehouse'}><select className={inputCls} value={f.warehouseId} onChange={set('warehouseId')} required><option value="">Choose...</option>{warehouses.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}</select></Field>
-      {kind === 'transfer' && <Field label="To warehouse"><select className={inputCls} value={f.toWarehouseId} onChange={set('toWarehouseId')} required><option value="">Choose...</option>{warehouses.filter((w) => w.id !== f.warehouseId).map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}</select></Field>}
+      <Field label="Product"><select className={inputCls} value={f.productId} onChange={set('productId')} required><option value="">{t('Choose...')}</option>{products.map((p) => <option key={p.id} value={p.id}>{p.sku} - {p.name}</option>)}</select></Field>
+      <Field label={kind === 'transfer' ? 'From warehouse' : 'Warehouse'}><select className={inputCls} value={f.warehouseId} onChange={set('warehouseId')} required><option value="">{t('Choose...')}</option>{warehouses.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}</select></Field>
+      {kind === 'transfer' && <Field label="To warehouse"><select className={inputCls} value={f.toWarehouseId} onChange={set('toWarehouseId')} required><option value="">{t('Choose...')}</option>{warehouses.filter((w) => w.id !== f.warehouseId).map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}</select></Field>}
       <Field label={kind === 'adjust' ? 'Change (can be negative)' : 'Quantity'}><input className={inputCls} type="number" step="0.001" {...(kind === 'adjust' ? {} : { min: '0.001' })} value={f.quantity} onChange={set('quantity')} required /></Field>
       <Field label={kind === 'adjust' ? 'Reason (required)' : 'Reason (optional)'}><input className={inputCls} value={f.reason} onChange={set('reason')} {...(kind === 'adjust' ? { required: true, minLength: 3 } : {})} /></Field>
       <Btn type="submit" disabled={save.isPending}>Save</Btn><ErrText error={save.error} />

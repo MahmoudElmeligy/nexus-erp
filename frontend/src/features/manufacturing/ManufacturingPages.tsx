@@ -3,12 +3,14 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../services/api';
 import { Bom, Paged, Product, ProductionOrder, Warehouse } from '../../services/types';
 import { Badge, Btn, DataTable, ErrText, Field, Modal, PageHead, Pager, fmt, fmtDate, inputCls, useCan } from '../../components/ui';
+import { useT } from '../../i18n';
 
 // ---------------- Bills of materials ----------------
 
 interface CompDraft { productId: string; quantity: string }
 
 function NewBomForm({ products, onClose }: { products: Product[]; onClose(): void }) {
+  const { t } = useT();
   const qc = useQueryClient();
   const [f, setF] = useState({ productId: '', name: '', outputQuantity: '1' });
   const [comps, setComps] = useState<CompDraft[]>([{ productId: '', quantity: '' }]);
@@ -22,12 +24,12 @@ function NewBomForm({ products, onClose }: { products: Product[]; onClose(): voi
   return <Modal title="New bill of materials" onClose={onClose} wide>
     <form onSubmit={(e) => { e.preventDefault(); save.mutate(); }} className="space-y-3">
       <div className="grid gap-3 sm:grid-cols-3">
-        <Field label="Produces product"><select className={inputCls} value={f.productId} onChange={(e) => setF({ ...f, productId: e.target.value })} required><option value="">Choose...</option>{products.map((p) => <option key={p.id} value={p.id}>{p.sku} - {p.name}</option>)}</select></Field>
+        <Field label="Produces product"><select className={inputCls} value={f.productId} onChange={(e) => setF({ ...f, productId: e.target.value })} required><option value="">{t('Choose...')}</option>{products.map((p) => <option key={p.id} value={p.id}>{p.sku} - {p.name}</option>)}</select></Field>
         <Field label="Name"><input className={inputCls} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} required minLength={2} /></Field>
         <Field label="Output per batch"><input className={inputCls} type="number" step="0.001" min="0.001" value={f.outputQuantity} onChange={(e) => setF({ ...f, outputQuantity: e.target.value })} required /></Field></div>
       <p className="text-sm font-semibold">Components (per batch)</p>
       {comps.map((c, i) => <div key={i} className="flex items-end gap-2">
-        <Field label="Component"><select className={inputCls} value={c.productId} onChange={(e) => setComp(i, 'productId', e.target.value)} required><option value="">Choose...</option>{products.filter((p) => p.id !== f.productId).map((p) => <option key={p.id} value={p.id}>{p.sku} - {p.name}</option>)}</select></Field>
+        <Field label="Component"><select className={inputCls} value={c.productId} onChange={(e) => setComp(i, 'productId', e.target.value)} required><option value="">{t('Choose...')}</option>{products.filter((p) => p.id !== f.productId).map((p) => <option key={p.id} value={p.id}>{p.sku} - {p.name}</option>)}</select></Field>
         <Field label="Qty"><input className={inputCls} type="number" step="0.001" min="0.001" value={c.quantity} onChange={(e) => setComp(i, 'quantity', e.target.value)} required /></Field>
         <Btn variant="danger" disabled={comps.length === 1} onClick={() => setComps(comps.filter((_, j) => j !== i))}>Remove</Btn></div>)}
       <Btn variant="ghost" onClick={() => setComps([...comps, { productId: '', quantity: '' }])}>Add component</Btn>
@@ -55,6 +57,7 @@ export function BomsPage() {
 // ---------------- Production orders ----------------
 
 export function ProductionOrdersPage() {
+  const { t } = useT();
   const qc = useQueryClient();
   const canManage = useCan('manufacturing:manage');
   const canProduce = useCan('manufacturing:produce');
@@ -81,7 +84,7 @@ export function ProductionOrdersPage() {
   return <div>
     <PageHead title="Production orders">{canManage && <Btn onClick={() => setCreating(true)}>New production order</Btn>}</PageHead>
     <select className={`${inputCls} mb-3 max-w-xs`} value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}>
-      <option value="">All statuses</option>{['PLANNED', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED'].map((s) => <option key={s}>{s}</option>)}</select>
+      <option value="">{t('All statuses')}</option>{['PLANNED', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED'].map((s) => <option key={s}>{s}</option>)}</select>
     <DataTable rows={orders.data?.items} cols={[
       { head: '#', cell: (o) => o.number },
       { head: 'BOM', cell: (o) => bomName(o.bomId) },
@@ -93,13 +96,13 @@ export function ProductionOrdersPage() {
     <Pager page={page} pageSize={20} total={orders.data?.total ?? 0} onPage={setPage} />
     {creating && <Modal title="New production order" onClose={() => setCreating(false)}>
       <form onSubmit={(e) => { e.preventDefault(); create.mutate(); }} className="space-y-3">
-        <Field label="Bill of materials"><select className={inputCls} value={bomId} onChange={(e) => setBomId(e.target.value)} required><option value="">Choose...</option>{boms.data?.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</select></Field>
-        <Field label="Warehouse"><select className={inputCls} value={warehouseId} onChange={(e) => setWarehouseId(e.target.value)} required><option value="">Choose...</option>{warehouses.data?.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}</select></Field>
+        <Field label="Bill of materials"><select className={inputCls} value={bomId} onChange={(e) => setBomId(e.target.value)} required><option value="">{t('Choose...')}</option>{boms.data?.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</select></Field>
+        <Field label="Warehouse"><select className={inputCls} value={warehouseId} onChange={(e) => setWarehouseId(e.target.value)} required><option value="">{t('Choose...')}</option>{warehouses.data?.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}</select></Field>
         <Field label="Batches"><input className={inputCls} type="number" step="0.001" min="0.001" value={batches} onChange={(e) => setBatches(e.target.value)} required /></Field>
         <Btn type="submit" disabled={create.isPending}>Create</Btn><ErrText error={create.error} />
       </form></Modal>}
     {detail && <Modal title={`Production order #${detail.number}`} onClose={() => setDetail(null)} wide>
-      <p className="mb-3 text-sm">Status: <Badge status={detail.status} /> - BOM: {bomName(detail.bomId)} - Warehouse: {wh(detail.warehouseId)} - Batches: {fmt(detail.batches)} - Created {fmtDate(detail.createdAt)}</p>
+      <p className="mb-3 text-sm">{t('Status')}: <Badge status={detail.status} /> - {t('BOM')}: {bomName(detail.bomId)} - {t('Warehouse')}: {wh(detail.warehouseId)} - {t('Batches')}: {fmt(detail.batches)} - {t('Created')} {fmtDate(detail.createdAt)}</p>
       <p className="text-sm font-semibold">Materials consumed</p>
       <DataTable rows={detail.materials} cols={[{ head: 'Product', cell: (m) => sku(m.productId) }, { head: 'Qty', cell: (m) => fmt(m.quantity) }]} />
       <p className="mt-3 text-sm font-semibold">Output produced</p>

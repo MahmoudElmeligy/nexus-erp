@@ -29,6 +29,7 @@ export function CustomersPage() {
 }
 
 function CustomerForm({ initial, onClose }: { initial: Customer | null; onClose(): void }) {
+  const { t } = useT();
   const qc = useQueryClient();
   const [f, setF] = useState({ name: initial?.name ?? '', email: initial?.email ?? '', phone: initial?.phone ?? '' });
   const body = () => ({ name: f.name, email: toStr(f.email), phone: toStr(f.phone) });
@@ -50,6 +51,7 @@ function CustomerForm({ initial, onClose }: { initial: Customer | null; onClose(
 interface LineDraft { productId: string; quantity: string; unitPrice: string }
 
 function NewSoForm({ customers, products, onClose }: { customers: Customer[]; products: Product[]; onClose(): void }) {
+  const { t } = useT();
   const qc = useQueryClient();
   const [customerId, setCustomerId] = useState('');
   const [lines, setLines] = useState<LineDraft[]>([{ productId: '', quantity: '', unitPrice: '' }]);
@@ -62,10 +64,10 @@ function NewSoForm({ customers, products, onClose }: { customers: Customer[]; pr
   const valid = customerId && lines.every((l) => l.productId && Number(l.quantity) > 0);
   return <Modal title="New sales order" onClose={onClose} wide>
     <form onSubmit={(e) => { e.preventDefault(); save.mutate(); }} className="space-y-3">
-      <Field label="Customer"><select className={inputCls} value={customerId} onChange={(e) => setCustomerId(e.target.value)} required><option value="">Choose...</option>{customers.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></Field>
+      <Field label="Customer"><select className={inputCls} value={customerId} onChange={(e) => setCustomerId(e.target.value)} required><option value="">{t('Choose...')}</option>{customers.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></Field>
       <p className="text-sm font-semibold">Items (leave price empty to use the product's sale price)</p>
       {lines.map((l, i) => <div key={i} className="flex items-end gap-2">
-        <Field label="Product"><select className={inputCls} value={l.productId} onChange={(e) => setLine(i, 'productId', e.target.value)} required><option value="">Choose...</option>{products.map((p) => <option key={p.id} value={p.id}>{p.sku} - {p.name}</option>)}</select></Field>
+        <Field label="Product"><select className={inputCls} value={l.productId} onChange={(e) => setLine(i, 'productId', e.target.value)} required><option value="">{t('Choose...')}</option>{products.map((p) => <option key={p.id} value={p.id}>{p.sku} - {p.name}</option>)}</select></Field>
         <Field label="Qty"><input className={inputCls} type="number" step="0.001" min="0.001" value={l.quantity} onChange={(e) => setLine(i, 'quantity', e.target.value)} required /></Field>
         <Field label="Unit price"><input className={inputCls} type="number" step="0.01" min="0" value={l.unitPrice} onChange={(e) => setLine(i, 'unitPrice', e.target.value)} /></Field>
         <Btn variant="danger" disabled={lines.length === 1} onClick={() => setLines(lines.filter((_, j) => j !== i))}>Remove</Btn></div>)}
@@ -75,6 +77,7 @@ function NewSoForm({ customers, products, onClose }: { customers: Customer[]; pr
 }
 
 function SoDetail({ id, warehouses, products, onClose }: { id: string; warehouses: Warehouse[]; products: Product[]; onClose(): void }) {
+  const { t } = useT();
   const qc = useQueryClient();
   const canConfirm = useCan('sales:confirm');
   const canManage = useCan('sales:manage');
@@ -87,7 +90,7 @@ function SoDetail({ id, warehouses, products, onClose }: { id: string; warehouse
   const o = order.data;
   const product = (pid: string) => products.find((p) => p.id === pid);
   return <Modal title={`Sales order #${o.number}`} onClose={onClose} wide>
-    <p className="mb-3 text-sm">Status: <Badge status={o.status} /> - Total: {fmt(o.total)} - Created {fmtDate(o.createdAt)}
+    <p className="mb-3 text-sm">{t('Status')}: <Badge status={o.status} /> - {t('Total')}: {fmt(o.total)} - {t('Created')} {fmtDate(o.createdAt)}
       {o.invoice && <> - Invoice #{o.invoice.number} <Badge status={o.invoice.status} /> (paid {fmt(o.invoice.paidAmount)} of {fmt(o.invoice.total)})</>}</p>
     <DataTable rows={o.items ?? []} cols={[
       { head: 'Product', cell: (i) => `${product(i.productId)?.sku ?? ''} ${product(i.productId)?.name ?? i.productId.slice(0, 8)}` },
@@ -97,7 +100,7 @@ function SoDetail({ id, warehouses, products, onClose }: { id: string; warehouse
     ]} />
     <div className="mt-4 flex flex-wrap items-center gap-2">
       {canConfirm && o.status === 'DRAFT' && <>
-        <select className={inputCls} style={{ maxWidth: 220 }} value={warehouseId} onChange={(e) => setWarehouseId(e.target.value)}><option value="">From warehouse...</option>{warehouses.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}</select>
+        <select className={inputCls} style={{ maxWidth: 220 }} value={warehouseId} onChange={(e) => setWarehouseId(e.target.value)}><option value="">{t('From warehouse...')}</option>{warehouses.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}</select>
         <Btn disabled={!warehouseId || act.isPending} onClick={() => act.mutate('confirm')}>Confirm (ships stock)</Btn></>}
       {canManage && o.status === 'DRAFT' && <Btn variant="danger" onClick={() => act.mutate('cancel')}>Cancel</Btn>}
     </div>
@@ -138,6 +141,7 @@ export function SalesOrdersPage() {
 // ---------------- Invoices and returns ----------------
 
 function ReturnForm({ invoice, warehouses, products, onClose }: { invoice: Invoice; warehouses: Warehouse[]; products: Product[]; onClose(): void }) {
+  const { t } = useT();
   const qc = useQueryClient();
   const [warehouseId, setWarehouseId] = useState('');
   const [reason, setReason] = useState('');
@@ -153,7 +157,7 @@ function ReturnForm({ invoice, warehouses, products, onClose }: { invoice: Invoi
   const returnable = (order.data?.items ?? []).filter((i) => i.quantity - i.returnedQuantity > 0);
   return <Modal title={`Return against invoice #${invoice.number}`} onClose={onClose} wide>
     <form onSubmit={(e) => { e.preventDefault(); save.mutate(); }} className="space-y-3">
-      <Field label="Back into warehouse"><select className={inputCls} value={warehouseId} onChange={(e) => setWarehouseId(e.target.value)} required><option value="">Choose...</option>{warehouses.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}</select></Field>
+      <Field label="Back into warehouse"><select className={inputCls} value={warehouseId} onChange={(e) => setWarehouseId(e.target.value)} required><option value="">{t('Choose...')}</option>{warehouses.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}</select></Field>
       <Field label="Reason (optional)"><input className={inputCls} value={reason} onChange={(e) => setReason(e.target.value)} /></Field>
       {!order.data ? <p>Loading order lines...</p> : <DataTable rows={returnable} empty="Nothing left to return" cols={[
         { head: 'Product', cell: (i) => `${product(i.productId)?.sku ?? ''} ${product(i.productId)?.name ?? i.productId.slice(0, 8)}` },

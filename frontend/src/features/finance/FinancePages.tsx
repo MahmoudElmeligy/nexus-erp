@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../services/api';
 import { Account, Expense, IncomeStatement, Invoice, JournalEntry, Paged, Payment, PurchaseOrder, TrialBalance } from '../../services/types';
 import { Badge, Btn, DataTable, ErrText, Field, Modal, PageHead, Pager, fmt, fmtDate, inputCls, toStr, useCan } from '../../components/ui';
+import { useT } from '../../i18n';
 
 const ACCOUNT_TYPES = ['ASSET', 'LIABILITY', 'EQUITY', 'REVENUE', 'EXPENSE'];
 
@@ -36,6 +37,7 @@ export function AccountsPage() {
 interface LineDraft { accountId: string; debit: string; credit: string }
 
 function NewJournalForm({ accounts, onClose }: { accounts: Account[]; onClose(): void }) {
+  const { t } = useT();
   const qc = useQueryClient();
   const [memo, setMemo] = useState('');
   const [date, setDate] = useState('');
@@ -57,7 +59,7 @@ function NewJournalForm({ accounts, onClose }: { accounts: Account[]; onClose():
         <Field label="Memo"><input className={inputCls} value={memo} onChange={(e) => setMemo(e.target.value)} required minLength={2} /></Field>
         <Field label="Date (optional)"><input className={inputCls} type="date" value={date} onChange={(e) => setDate(e.target.value)} /></Field></div>
       {lines.map((l, i) => <div key={i} className="flex items-end gap-2">
-        <Field label="Account"><select className={inputCls} value={l.accountId} onChange={(e) => setLine(i, 'accountId', e.target.value)} required><option value="">Choose...</option>{accounts.map((a) => <option key={a.id} value={a.id}>{a.code} - {a.name}</option>)}</select></Field>
+        <Field label="Account"><select className={inputCls} value={l.accountId} onChange={(e) => setLine(i, 'accountId', e.target.value)} required><option value="">{t('Choose...')}</option>{accounts.map((a) => <option key={a.id} value={a.id}>{a.code} - {a.name}</option>)}</select></Field>
         <Field label="Debit"><input className={inputCls} type="number" step="0.01" min="0" value={l.debit} onChange={(e) => setLine(i, 'debit', e.target.value)} /></Field>
         <Field label="Credit"><input className={inputCls} type="number" step="0.01" min="0" value={l.credit} onChange={(e) => setLine(i, 'credit', e.target.value)} /></Field>
         <Btn variant="danger" disabled={lines.length <= 2} onClick={() => setLines(lines.filter((_, j) => j !== i))}>Remove</Btn></div>)}
@@ -97,6 +99,7 @@ export function JournalPage() {
 // ---------------- Expenses ----------------
 
 export function ExpensesPage() {
+  const { t } = useT();
   const qc = useQueryClient();
   const canManage = useCan('expenses:manage');
   const [f, setF] = useState({ accountId: '', amount: '', description: '', date: '' });
@@ -110,7 +113,7 @@ export function ExpensesPage() {
   return <div>
     <PageHead title="Expenses" />
     {canManage && <form onSubmit={(e) => { e.preventDefault(); create.mutate(); }} className="mb-4 grid max-w-3xl items-end gap-2 sm:grid-cols-5">
-      <Field label="Account"><select className={inputCls} value={f.accountId} onChange={(e) => setF({ ...f, accountId: e.target.value })} required><option value="">Choose...</option>{expenseAccounts.map((a) => <option key={a.id} value={a.id}>{a.code} - {a.name}</option>)}</select></Field>
+      <Field label="Account"><select className={inputCls} value={f.accountId} onChange={(e) => setF({ ...f, accountId: e.target.value })} required><option value="">{t('Choose...')}</option>{expenseAccounts.map((a) => <option key={a.id} value={a.id}>{a.code} - {a.name}</option>)}</select></Field>
       <Field label="Amount"><input className={inputCls} type="number" step="0.01" min="0.01" value={f.amount} onChange={(e) => setF({ ...f, amount: e.target.value })} required /></Field>
       <Field label="Description"><input className={inputCls} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} required minLength={2} /></Field>
       <Field label="Date"><input className={inputCls} type="date" value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} /></Field>
@@ -128,6 +131,7 @@ export function ExpensesPage() {
 // ---------------- Payments ----------------
 
 export function PaymentsPage() {
+  const { t } = useT();
   const qc = useQueryClient();
   const canManage = useCan('payments:manage');
   const [f, setF] = useState({ direction: 'RECEIVED', invoiceId: '', purchaseOrderId: '', amount: '', method: 'cash' });
@@ -146,8 +150,8 @@ export function PaymentsPage() {
     {canManage && <form onSubmit={(e) => { e.preventDefault(); create.mutate(); }} className="mb-4 grid max-w-4xl items-end gap-2 sm:grid-cols-6">
       <Field label="Direction"><select className={inputCls} value={f.direction} onChange={(e) => setF({ ...f, direction: e.target.value })}><option value="RECEIVED">Received</option><option value="PAID">Paid</option></select></Field>
       {f.direction === 'RECEIVED'
-        ? <Field label="Invoice (optional)"><select className={inputCls} value={f.invoiceId} onChange={(e) => setF({ ...f, invoiceId: e.target.value })}><option value="">None</option>{openInvoices.map((i) => <option key={i.id} value={i.id}>#{i.number} ({fmt(i.total - i.paidAmount)} due)</option>)}</select></Field>
-        : <Field label="Purchase order (optional)"><select className={inputCls} value={f.purchaseOrderId} onChange={(e) => setF({ ...f, purchaseOrderId: e.target.value })}><option value="">None</option>{orders.data?.items.filter((o) => o.status !== 'CANCELLED' && o.status !== 'DRAFT').map((o) => <option key={o.id} value={o.id}>PO #{o.number} ({fmt(o.total)})</option>)}</select></Field>}
+        ? <Field label="Invoice (optional)"><select className={inputCls} value={f.invoiceId} onChange={(e) => setF({ ...f, invoiceId: e.target.value })}><option value="">{t('None')}</option>{openInvoices.map((i) => <option key={i.id} value={i.id}>#{i.number} ({fmt(i.total - i.paidAmount)} due)</option>)}</select></Field>
+        : <Field label="Purchase order (optional)"><select className={inputCls} value={f.purchaseOrderId} onChange={(e) => setF({ ...f, purchaseOrderId: e.target.value })}><option value="">{t('None')}</option>{orders.data?.items.filter((o) => o.status !== 'CANCELLED' && o.status !== 'DRAFT').map((o) => <option key={o.id} value={o.id}>PO #{o.number} ({fmt(o.total)})</option>)}</select></Field>}
       <Field label="Amount"><input className={inputCls} type="number" step="0.01" min="0.01" value={f.amount} onChange={(e) => setF({ ...f, amount: e.target.value })} required /></Field>
       <Field label="Method"><select className={inputCls} value={f.method} onChange={(e) => setF({ ...f, method: e.target.value })}><option value="cash">Cash</option><option value="bank">Bank</option><option value="card">Card</option></select></Field>
       <Btn type="submit" disabled={create.isPending}>Record</Btn></form>}

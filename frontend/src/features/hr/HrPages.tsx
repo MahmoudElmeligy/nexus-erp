@@ -8,6 +8,7 @@ import { useT } from '../../i18n';
 // ---------------- Employees ----------------
 
 function EmployeeForm({ initial, branches, departments, onClose }: { initial: Employee | null; branches: Branch[]; departments: Department[]; onClose(): void }) {
+  const { t } = useT();
   const qc = useQueryClient();
   const [f, setF] = useState({
     fullName: initial?.fullName ?? '', email: initial?.email ?? '', jobTitle: initial?.jobTitle ?? '',
@@ -27,8 +28,8 @@ function EmployeeForm({ initial, branches, departments, onClose }: { initial: Em
       <Field label="Job title"><input className={inputCls} value={f.jobTitle} onChange={set('jobTitle')} /></Field>
       <Field label="Monthly salary"><input className={inputCls} type="number" step="0.01" min="0" value={f.salary} onChange={set('salary')} /></Field>
       <Field label="Hired at"><input className={inputCls} type="date" value={f.hiredAt} onChange={set('hiredAt')} /></Field>
-      <Field label="Branch"><select className={inputCls} value={f.branchId} onChange={set('branchId')}><option value="">None</option>{branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</select></Field>
-      <Field label="Department"><select className={inputCls} value={f.departmentId} onChange={set('departmentId')}><option value="">None</option>{departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select></Field>
+      <Field label="Branch"><select className={inputCls} value={f.branchId} onChange={set('branchId')}><option value="">{t('None')}</option>{branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</select></Field>
+      <Field label="Department"><select className={inputCls} value={f.departmentId} onChange={set('departmentId')}><option value="">{t('None')}</option>{departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select></Field>
       <div className="sm:col-span-2"><Btn type="submit" disabled={save.isPending}>{initial ? 'Save changes' : 'Create employee'}</Btn><ErrText error={save.error} /></div>
     </form></Modal>;
 }
@@ -62,6 +63,7 @@ export function EmployeesPage() {
 // ---------------- Attendance ----------------
 
 export function AttendancePage() {
+  const { t } = useT();
   const qc = useQueryClient();
   const [employeeId, setEmployeeId] = useState('');
   const [filterId, setFilterId] = useState('');
@@ -74,11 +76,11 @@ export function AttendancePage() {
   return <div>
     <PageHead title="Attendance" />
     <div className="mb-4 flex max-w-xl items-end gap-2">
-      <Field label="Employee"><select className={inputCls} value={employeeId} onChange={(e) => setEmployeeId(e.target.value)}><option value="">Choose...</option>{employees.data?.items.map((e) => <option key={e.id} value={e.id}>{e.fullName}</option>)}</select></Field>
+      <Field label="Employee"><select className={inputCls} value={employeeId} onChange={(e) => setEmployeeId(e.target.value)}><option value="">{t('Choose...')}</option>{employees.data?.items.map((e) => <option key={e.id} value={e.id}>{e.fullName}</option>)}</select></Field>
       <Btn disabled={!employeeId || check.isPending} onClick={() => check.mutate('check-in')}>Check in</Btn>
       <Btn variant="ghost" disabled={!employeeId || check.isPending} onClick={() => check.mutate('check-out')}>Check out</Btn></div>
     <ErrText error={check.error} />
-    <select className={`${inputCls} mb-3 max-w-xs`} value={filterId} onChange={(e) => setFilterId(e.target.value)}><option value="">All employees</option>{employees.data?.items.map((e) => <option key={e.id} value={e.id}>{e.fullName}</option>)}</select>
+    <select className={`${inputCls} mb-3 max-w-xs`} value={filterId} onChange={(e) => setFilterId(e.target.value)}><option value="">{t('All employees')}</option>{employees.data?.items.map((e) => <option key={e.id} value={e.id}>{e.fullName}</option>)}</select>
     <DataTable rows={attendance.data} cols={[
       { head: 'Employee', cell: (a) => name(a.employeeId) },
       { head: 'Day', cell: (a) => fmtDate(a.day) },
@@ -91,6 +93,7 @@ export function AttendancePage() {
 // ---------------- Leaves ----------------
 
 export function LeavesPage() {
+  const { t } = useT();
   const qc = useQueryClient();
   const canRequest = useCan('leaves:request');
   const canApprove = useCan('leaves:approve');
@@ -118,7 +121,7 @@ export function LeavesPage() {
     ]} />
     {creating && <Modal title="Request leave" onClose={() => setCreating(false)}>
       <form onSubmit={(e) => { e.preventDefault(); request.mutate(); }} className="space-y-3">
-        <Field label="Employee"><select className={inputCls} value={f.employeeId} onChange={(e) => setF({ ...f, employeeId: e.target.value })} required><option value="">Choose...</option>{employees.data?.items.map((e) => <option key={e.id} value={e.id}>{e.fullName}</option>)}</select></Field>
+        <Field label="Employee"><select className={inputCls} value={f.employeeId} onChange={(e) => setF({ ...f, employeeId: e.target.value })} required><option value="">{t('Choose...')}</option>{employees.data?.items.map((e) => <option key={e.id} value={e.id}>{e.fullName}</option>)}</select></Field>
         <Field label="Type"><select className={inputCls} value={f.type} onChange={(e) => setF({ ...f, type: e.target.value })}><option value="ANNUAL">Annual</option><option value="SICK">Sick</option><option value="UNPAID">Unpaid</option></select></Field>
         <Field label="Start date"><input className={inputCls} type="date" value={f.startDate} onChange={(e) => setF({ ...f, startDate: e.target.value })} required /></Field>
         <Field label="End date"><input className={inputCls} type="date" value={f.endDate} onChange={(e) => setF({ ...f, endDate: e.target.value })} required /></Field>

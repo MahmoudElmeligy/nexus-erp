@@ -3,9 +3,11 @@ import { useQuery } from '@tanstack/react-query';
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { api, downloadFile } from '../../services/api';
 import { Btn, DataTable, ErrText, PageHead, fmt } from '../../components/ui';
+import { useT } from '../../i18n';
 
 // Reports hub: charts, low stock, top products, and CSV exports.
 export function ReportsPage() {
+  const { t } = useT();
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
   const [exportError, setExportError] = useState('');

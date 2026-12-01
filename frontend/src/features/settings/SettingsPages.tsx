@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../services/api';
 import { AuditLog, Branch, Department, Invite, OrgInfo, Role, UserRow } from '../../services/types';
 import { Btn, DataTable, ErrText, Field, Modal, PageHead, inputCls, toStr, useCan } from '../../components/ui';
+import { useT } from '../../i18n';
 
 // ---------------- Organization ----------------
 
@@ -61,6 +62,7 @@ export function BranchesPage() {
 // ---------------- Departments ----------------
 
 export function DepartmentsPage() {
+  const { t } = useT();
   const qc = useQueryClient();
   const canManage = useCan('departments:manage');
   const [f, setF] = useState({ name: '', branchId: '' });
@@ -74,7 +76,7 @@ export function DepartmentsPage() {
     <PageHead title="Departments" />
     {canManage && <form onSubmit={(e) => { e.preventDefault(); create.mutate(); }} className="mb-4 flex max-w-2xl items-end gap-2">
       <Field label="Name"><input className={inputCls} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} required minLength={2} /></Field>
-      <Field label="Branch"><select className={inputCls} value={f.branchId} onChange={(e) => setF({ ...f, branchId: e.target.value })}><option value="">None</option>{branches.data?.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</select></Field>
+      <Field label="Branch"><select className={inputCls} value={f.branchId} onChange={(e) => setF({ ...f, branchId: e.target.value })}><option value="">{t('None')}</option>{branches.data?.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</select></Field>
       <Btn type="submit" disabled={create.isPending}>Add</Btn></form>}
     <ErrText error={create.error} /><ErrText error={remove.error} />
     <DataTable rows={departments.data} cols={[
@@ -110,6 +112,7 @@ function RoleEditor({ role, allPermissions, onClose }: { role: Role | 'new'; all
 }
 
 export function UsersRolesPage() {
+  const { t } = useT();
   const qc = useQueryClient();
   const canManageRoles = useCan('roles:manage');
   const canManageUsers = useCan('users:manage');
@@ -129,8 +132,8 @@ export function UsersRolesPage() {
         { head: 'Email', cell: (u) => u.email },
       ]} />
       {canManageUsers && <div className="mt-3 flex max-w-2xl items-end gap-2">
-        <Field label="User"><select className={inputCls} value={assign.userId} onChange={(e) => setAssign({ ...assign, userId: e.target.value })}><option value="">Choose...</option>{users.data?.map((u) => <option key={u.id} value={u.id}>{u.fullName}</option>)}</select></Field>
-        <Field label="Role"><select className={inputCls} value={assign.roleId} onChange={(e) => setAssign({ ...assign, roleId: e.target.value })}><option value="">Choose...</option>{roles.data?.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select></Field>
+        <Field label="User"><select className={inputCls} value={assign.userId} onChange={(e) => setAssign({ ...assign, userId: e.target.value })}><option value="">{t('Choose...')}</option>{users.data?.map((u) => <option key={u.id} value={u.id}>{u.fullName}</option>)}</select></Field>
+        <Field label="Role"><select className={inputCls} value={assign.roleId} onChange={(e) => setAssign({ ...assign, roleId: e.target.value })}><option value="">{t('Choose...')}</option>{roles.data?.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select></Field>
         <Btn disabled={!assign.userId || !assign.roleId || assignRole.isPending} onClick={() => assignRole.mutate('add')}>Assign</Btn>
         <Btn variant="danger" disabled={!assign.userId || !assign.roleId || assignRole.isPending} onClick={() => assignRole.mutate('remove')}>Remove</Btn></div>}
       <ErrText error={assignRole.error} />
@@ -151,6 +154,7 @@ export function UsersRolesPage() {
 // ---------------- Invites ----------------
 
 export function InvitesPage() {
+  const { t } = useT();
   const qc = useQueryClient();
   const [f, setF] = useState({ email: '', roleId: '' });
   const invites = useQuery({ queryKey: ['invites'], queryFn: () => api<Invite[]>('/invites') });
@@ -164,7 +168,7 @@ export function InvitesPage() {
     <p className="mb-3 text-sm text-slate-500">Invites are emailed to the person. Note: email sending is a dev stub right now, so the invite email is logged on the server, not delivered.</p>
     <form onSubmit={(e) => { e.preventDefault(); create.mutate(); }} className="mb-4 flex max-w-2xl items-end gap-2">
       <Field label="Email"><input className={inputCls} type="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} required /></Field>
-      <Field label="Role"><select className={inputCls} value={f.roleId} onChange={(e) => setF({ ...f, roleId: e.target.value })} required><option value="">Choose...</option>{roles.data?.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select></Field>
+      <Field label="Role"><select className={inputCls} value={f.roleId} onChange={(e) => setF({ ...f, roleId: e.target.value })} required><option value="">{t('Choose...')}</option>{roles.data?.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select></Field>
       <Btn type="submit" disabled={create.isPending}>Invite</Btn></form>
     <ErrText error={create.error} />
     <DataTable rows={invites.data} empty="No pending invites" cols={[
