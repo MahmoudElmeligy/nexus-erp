@@ -1,0 +1,62 @@
+// All permission codes in the system. Each code is "resource:action".
+export const PERMISSIONS: Record<string, string> = {
+  'users:read': 'View users of the organization',
+  'users:manage': 'Change roles of users',
+  'roles:read': 'View roles and permissions',
+  'roles:manage': 'Create roles and change their permissions',
+  'audit:read': 'View audit logs',
+  'organization:read': 'View organization details',
+  'organization:manage': 'Edit organization settings and plan',
+  'branches:read': 'View branches',
+  'branches:manage': 'Create, edit and delete branches',
+  'departments:read': 'View departments',
+  'departments:manage': 'Create, edit and delete departments',
+  'employees:read': 'View employees',
+  'employees:manage': 'Create, edit and delete employees',
+  'invites:manage': 'Invite people to the organization',
+  'products:read': 'View products and categories',
+  'products:manage': 'Create, edit and delete products and categories',
+  'warehouses:read': 'View warehouses',
+  'warehouses:manage': 'Create, edit and delete warehouses',
+  'stock:read': 'View stock levels and movements',
+  'stock:adjust': 'Record stock in, out, adjustments and transfers',
+  'suppliers:read': 'View suppliers',
+  'suppliers:manage': 'Create, edit and delete suppliers',
+  'purchasing:read': 'View purchase orders and receipts',
+  'purchasing:manage': 'Create, approve and cancel purchase orders',
+  'purchasing:receive': 'Receive goods against purchase orders',
+  'customers:read': 'View customers',
+  'customers:manage': 'Create, edit and delete customers',
+  'sales:read': 'View sales orders, invoices and returns',
+  'sales:manage': 'Create and cancel sales orders',
+  'sales:confirm': 'Confirm sales orders (deducts stock, issues invoice)',
+  'sales:return': 'Record customer returns',
+  'finance:read': 'View accounts, journal and financial reports',
+  'finance:post': 'Post manual journal entries and reverse entries',
+  'accounts:manage': 'Create custom accounts',
+  'expenses:manage': 'Record expenses',
+  'payments:manage': 'Record customer and supplier payments',
+  'manufacturing:read': 'View bills of materials and production orders',
+  'manufacturing:manage': 'Create bills of materials and production orders',
+  'manufacturing:produce': 'Start, complete and cancel production',
+  'attendance:manage': 'Record and view attendance',
+  'leaves:read': 'View leave requests',
+  'leaves:request': 'Create leave requests',
+  'leaves:approve': 'Approve or reject leave requests',
+  'payroll:read': 'View payroll',
+  'payroll:manage': 'Run and pay payroll',
+};
+
+// Default roles created for every new company.
+export const DEFAULT_ROLES: Record<string, string[]> = {
+  Owner: Object.keys(PERMISSIONS),
+  Admin: ['users:read', 'users:manage', 'roles:read', 'audit:read', 'organization:read', 'branches:read', 'branches:manage', 'departments:read', 'departments:manage', 'employees:read', 'employees:manage', 'invites:manage', 'products:read', 'products:manage', 'warehouses:read', 'warehouses:manage', 'stock:read', 'stock:adjust', 'suppliers:read', 'suppliers:manage', 'purchasing:read', 'purchasing:manage', 'purchasing:receive', 'customers:read', 'customers:manage', 'sales:read', 'sales:manage', 'sales:confirm', 'sales:return', 'finance:read', 'expenses:manage', 'payments:manage', 'manufacturing:read', 'manufacturing:manage', 'manufacturing:produce', 'attendance:manage', 'leaves:read', 'leaves:request', 'leaves:approve'],
+  Member: ['organization:read', 'branches:read', 'departments:read', 'products:read', 'warehouses:read', 'stock:read'],
+};
+
+// Subscription plans: limits enforced by the backend (not just hidden in the UI).
+export const PLANS: Record<string, { members: number; branches: number }> = {
+  free: { members: 3, branches: 1 },
+  pro: { members: 25, branches: 10 },
+  enterprise: { members: Infinity, branches: Infinity },
+};
