@@ -2,7 +2,7 @@
 
 A multi-tenant ERP with a full web UI. Built as a learning project with the help of AI tools; I am going through the code to understand and be able to explain every part.
 
-**Status: phases 1-12 done and tested (backend + complete frontend for every module); phase 13 added Arabic/RTL with a language toggle and a dark-mode toggle across the app (85 end-to-end tests pass).**
+**Status: phases 1-12 done and tested (backend + complete frontend for every module); phase 13 added Arabic/RTL with a language toggle and a dark-mode toggle across the app, plus an Arabic deployment plan for free hosting (85 end-to-end tests pass).**
 
 ## What works (backend, 83 end-to-end tests on a real PostgreSQL)
 - Auth: register, login, JWT access + refresh rotation with reuse detection, argon2 hashing, account lockout, email verification and password reset (tokens only logged, see below), sessions
