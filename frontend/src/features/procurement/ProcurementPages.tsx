@@ -3,10 +3,12 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../services/api';
 import { Paged, PoItem, Product, PurchaseOrder, Receipt, Supplier, Warehouse } from '../../services/types';
 import { Badge, Btn, DataTable, ErrText, Field, Modal, PageHead, Pager, fmt, fmtDate, inputCls, toNum, toStr, useCan } from '../../components/ui';
+import { useT } from '../../i18n';
 
 // ---------------- Suppliers ----------------
 
 export function SuppliersPage() {
+  const { t } = useT();
   const qc = useQueryClient();
   const canManage = useCan('suppliers:manage');
   const [search, setSearch] = useState('');
@@ -15,7 +17,7 @@ export function SuppliersPage() {
   const remove = useMutation({ mutationFn: (id: string) => api(`/suppliers/${id}`, { method: 'DELETE' }), onSuccess: () => qc.invalidateQueries({ queryKey: ['suppliers'] }) });
   return <div>
     <PageHead title="Suppliers">{canManage && <Btn onClick={() => setEditing('new')}>New supplier</Btn>}</PageHead>
-    <input className={`${inputCls} mb-3 max-w-xs`} placeholder="Search by name, email or phone" value={search} onChange={(e) => setSearch(e.target.value)} />
+    <input className={`${inputCls} mb-3 max-w-xs`} placeholder={t('Search by name, email or phone')} value={search} onChange={(e) => setSearch(e.target.value)} />
     <DataTable rows={suppliers.data} cols={[
       { head: 'Name', cell: (s) => s.name },
       { head: 'Email', cell: (s) => s.email ?? '-' },
@@ -116,6 +118,7 @@ function PoDetail({ id, warehouses, products, onClose }: { id: string; warehouse
 }
 
 export function PurchaseOrdersPage() {
+  const { t } = useT();
   const canManage = useCan('purchasing:manage');
   const [page, setPage] = useState(1);
   const [status, setStatus] = useState('');
@@ -129,7 +132,7 @@ export function PurchaseOrdersPage() {
   return <div>
     <PageHead title="Purchase orders">{canManage && <Btn onClick={() => setCreating(true)}>New order</Btn>}</PageHead>
     <select className={`${inputCls} mb-3 max-w-xs`} value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}>
-      <option value="">All statuses</option>{['DRAFT', 'APPROVED', 'PARTIALLY_RECEIVED', 'RECEIVED', 'CANCELLED'].map((s) => <option key={s}>{s}</option>)}</select>
+      <option value="">{t('All statuses')}</option>{['DRAFT', 'APPROVED', 'PARTIALLY_RECEIVED', 'RECEIVED', 'CANCELLED'].map((s) => <option key={s}>{s}</option>)}</select>
     <DataTable rows={orders.data?.items} cols={[
       { head: '#', cell: (o) => o.number },
       { head: 'Supplier', cell: (o) => supplierName(o.supplierId) },

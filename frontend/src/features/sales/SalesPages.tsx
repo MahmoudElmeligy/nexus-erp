@@ -3,10 +3,12 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, downloadFile } from '../../services/api';
 import { Customer, Invoice, Paged, Product, SalesOrder, Warehouse } from '../../services/types';
 import { Badge, Btn, DataTable, ErrText, Field, Modal, PageHead, Pager, fmt, fmtDate, inputCls, toStr, useCan } from '../../components/ui';
+import { useT } from '../../i18n';
 
 // ---------------- Customers ----------------
 
 export function CustomersPage() {
+  const { t } = useT();
   const qc = useQueryClient();
   const canManage = useCan('customers:manage');
   const [search, setSearch] = useState('');
@@ -15,7 +17,7 @@ export function CustomersPage() {
   const remove = useMutation({ mutationFn: (id: string) => api(`/customers/${id}`, { method: 'DELETE' }), onSuccess: () => qc.invalidateQueries({ queryKey: ['customers'] }) });
   return <div>
     <PageHead title="Customers">{canManage && <Btn onClick={() => setEditing('new')}>New customer</Btn>}</PageHead>
-    <input className={`${inputCls} mb-3 max-w-xs`} placeholder="Search by name, email or phone" value={search} onChange={(e) => setSearch(e.target.value)} />
+    <input className={`${inputCls} mb-3 max-w-xs`} placeholder={t('Search by name, email or phone')} value={search} onChange={(e) => setSearch(e.target.value)} />
     <DataTable rows={customers.data} cols={[
       { head: 'Name', cell: (c) => c.name },
       { head: 'Email', cell: (c) => c.email ?? '-' },
@@ -104,6 +106,7 @@ function SoDetail({ id, warehouses, products, onClose }: { id: string; warehouse
 }
 
 export function SalesOrdersPage() {
+  const { t } = useT();
   const canManage = useCan('sales:manage');
   const [page, setPage] = useState(1);
   const [status, setStatus] = useState('');
@@ -117,7 +120,7 @@ export function SalesOrdersPage() {
   return <div>
     <PageHead title="Sales orders">{canManage && <Btn onClick={() => setCreating(true)}>New order</Btn>}</PageHead>
     <select className={`${inputCls} mb-3 max-w-xs`} value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}>
-      <option value="">All statuses</option>{['DRAFT', 'CONFIRMED', 'CANCELLED'].map((s) => <option key={s}>{s}</option>)}</select>
+      <option value="">{t('All statuses')}</option>{['DRAFT', 'CONFIRMED', 'CANCELLED'].map((s) => <option key={s}>{s}</option>)}</select>
     <DataTable rows={orders.data?.items} cols={[
       { head: '#', cell: (o) => o.number },
       { head: 'Customer', cell: (o) => customerName(o.customerId) },

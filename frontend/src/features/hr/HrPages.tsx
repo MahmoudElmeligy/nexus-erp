@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../services/api';
 import { Attendance, Branch, Department, Employee, Leave, Paged, Payroll } from '../../services/types';
 import { Badge, Btn, DataTable, ErrText, Field, Modal, PageHead, Pager, fmt, fmtDate, inputCls, toNum, toStr, useCan } from '../../components/ui';
+import { useT } from '../../i18n';
 
 // ---------------- Employees ----------------
 
@@ -33,6 +34,7 @@ function EmployeeForm({ initial, branches, departments, onClose }: { initial: Em
 }
 
 export function EmployeesPage() {
+  const { t } = useT();
   const qc = useQueryClient();
   const canManage = useCan('employees:manage');
   const [page, setPage] = useState(1);
@@ -44,7 +46,7 @@ export function EmployeesPage() {
   const remove = useMutation({ mutationFn: (id: string) => api(`/employees/${id}`, { method: 'DELETE' }), onSuccess: () => qc.invalidateQueries({ queryKey: ['employees'] }) });
   return <div>
     <PageHead title="Employees">{canManage && <Btn onClick={() => setEditing('new')}>New employee</Btn>}</PageHead>
-    <input className={`${inputCls} mb-3 max-w-xs`} placeholder="Search by name or email" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
+    <input className={`${inputCls} mb-3 max-w-xs`} placeholder={t('Search by name or email')} value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
     <DataTable rows={employees.data?.items} cols={[
       { head: 'Name', cell: (e) => e.fullName },
       { head: 'Job title', cell: (e) => e.jobTitle ?? '-' },

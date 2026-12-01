@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../services/api';
 import { Category, Movement, Paged, Product, StockRow, Warehouse, Branch } from '../../services/types';
 import { Badge, Btn, DataTable, ErrText, Field, Modal, PageHead, Pager, fmt, inputCls, toNum, toStr, useCan } from '../../components/ui';
+import { useT } from '../../i18n';
 
 // ---------------- Products ----------------
 
@@ -37,6 +38,7 @@ function ProductForm({ initial, categories, onClose }: { initial: Product | null
 }
 
 export function ProductsPage() {
+  const { t } = useT();
   const qc = useQueryClient();
   const canManage = useCan('products:manage');
   const [page, setPage] = useState(1);
@@ -47,7 +49,7 @@ export function ProductsPage() {
   const remove = useMutation({ mutationFn: (id: string) => api(`/products/${id}`, { method: 'DELETE' }), onSuccess: () => qc.invalidateQueries({ queryKey: ['products'] }) });
   return <div>
     <PageHead title="Products">{canManage && <Btn onClick={() => setEditing('new')}>New product</Btn>}</PageHead>
-    <input className={`${inputCls} mb-3 max-w-xs`} placeholder="Search by name or SKU" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
+    <input className={`${inputCls} mb-3 max-w-xs`} placeholder={t('Search by name or SKU')} value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
     <DataTable rows={products.data?.items} cols={[
       { head: 'SKU', cell: (p) => p.sku },
       { head: 'Name', cell: (p) => p.name },

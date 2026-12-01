@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { api } from '../../services/api';
 import { useAuth } from '../../stores/auth';
+import { useT } from '../../i18n';
 import { fmt } from '../../components/ui';
 
 interface Dash {
@@ -17,6 +18,7 @@ function Card({ label, value }: { label: string; value: string | number }) {
 
 // Home page: the real numbers from /reports/dashboard plus a sales chart for the last 30 days.
 export function Dashboard() {
+  const { t } = useT();
   const me = useAuth((s) => s.me);
   const canReports = me?.permissions.includes('reports:read');
   const dash = useQuery({ queryKey: ['dash'], queryFn: () => api<Dash>('/reports/dashboard'), enabled: !!canReports });
@@ -39,7 +41,7 @@ export function Dashboard() {
       <Card label="Employees" value={d.counts.employees} />
     </div>
     <section className="rounded bg-white p-4 shadow dark:bg-slate-800">
-      <h2 className="mb-2 font-semibold">Sales per day (last 30 days)</h2>
+      <h2 className="mb-2 font-semibold">{t('Sales per day (last 30 days)')}</h2>
       <div style={{ height: 240 }}><ResponsiveContainer>
         <BarChart data={byDay.data ?? []}><XAxis dataKey="day" /><YAxis /><Tooltip /><Bar dataKey="total" fill="#4f46e5" /></BarChart>
       </ResponsiveContainer></div>
