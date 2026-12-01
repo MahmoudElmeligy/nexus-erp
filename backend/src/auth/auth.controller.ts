@@ -9,8 +9,15 @@ import { SwitchDto, EmailDto, LoginDto, RefreshDto, RegisterDto, ResetPasswordDt
 const COOKIE = 'refresh_token';
 const T = (limit: number) => ({ default: { limit: process.env.NODE_ENV === 'test' ? 100000 : limit, ttl: 60_000 } });
 const meta = (req: Request) => ({ ip: req.ip, userAgent: req.headers['user-agent'] });
-const cookieOpts = () => ({ httpOnly: true, sameSite: 'strict' as const, secure: process.env.NODE_ENV === 'production',
-  path: '/auth', maxAge: Number(process.env.REFRESH_TTL_DAYS ?? 30) * 86400_000 });
+// COOKIE_SAMESITE/COOKIE_SECURE exist because a split deployment (frontend on one
+// domain, API on another) is cross-site: SameSite=Strict then blocks the refresh
+// cookie. Defaults stay Strict/secure-in-production for same-site setups.
+// SameSite=None requires Secure, so 'none' forces secure on.
+const cookieOpts = () => {
+  const sameSite = (process.env.COOKIE_SAMESITE ?? 'strict') as 'strict' | 'lax' | 'none';
+  return { httpOnly: true, sameSite, secure: sameSite === 'none' ? true : process.env.NODE_ENV === 'production',
+    path: '/auth', maxAge: Number(process.env.REFRESH_TTL_DAYS ?? 30) * 86400_000 };
+};
 
 @ApiTags('auth')
 @Controller('auth')
