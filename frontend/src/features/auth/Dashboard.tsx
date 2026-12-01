@@ -1,21 +1,48 @@
 import { useQuery } from '@tanstack/react-query';
-import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis } from 'recharts';
+import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { api } from '../../services/api';
 import { useAuth } from '../../stores/auth';
+import { fmt } from '../../components/ui';
 
-// Phase 1-2 placeholder dashboard: shows REAL data from the API (your permissions and users).
+interface Dash {
+  sales: { invoices: number; invoiced: number; collected: number; outstanding: number; returnsCredit: number };
+  inventory: { stockValueAtCost: number; lowStockLines: number };
+  finance: { revenue: number; expenses: number; netIncome: number };
+  counts: { employees: number; customers: number; openPurchaseOrders: number };
+}
+
+function Card({ label, value }: { label: string; value: string | number }) {
+  return <div className="rounded bg-white p-4 shadow dark:bg-slate-800"><p className="text-sm text-slate-500 dark:text-slate-400">{label}</p><p className="mt-1 text-2xl font-semibold">{value}</p></div>;
+}
+
+// Home page: the real numbers from /reports/dashboard plus a sales chart for the last 30 days.
 export function Dashboard() {
-  const { me, logout } = useAuth();
-  const users = useQuery({ queryKey: ['users'], queryFn: () => api<{ id: string; email: string; fullName: string }[]>('/users'), enabled: !!me?.permissions.includes('users:read') });
-  const perms = (me?.permissions ?? []).reduce<Record<string, number>>((a, p) => { const r = p.split(':')[0]; a[r] = (a[r] ?? 0) + 1; return a; }, {});
-  const data = Object.entries(perms).map(([name, count]) => ({ name, count }));
-  return <div className="min-h-screen bg-slate-100 dark:bg-slate-900 dark:text-white p-8">
-    <header className="flex justify-between mb-6"><h1 className="text-2xl font-bold">{me?.organization.name}</h1><button onClick={logout} className="rounded bg-slate-700 px-3 py-1 text-white">Log out</button></header>
-    <p className="mb-4">Signed in as {me?.fullName} ({me?.email}){!me?.emailVerified && ' - email not verified yet'}</p>
-    <div className="grid gap-6 md:grid-cols-2">
-      <section className="rounded bg-white dark:bg-slate-800 p-4 shadow"><h2 className="font-semibold mb-2">Your permissions by area</h2>
-        <div style={{ height: 200 }}><ResponsiveContainer><BarChart data={data}><XAxis dataKey="name" /><YAxis allowDecimals={false} /><Bar dataKey="count" fill="#4f46e5" /></BarChart></ResponsiveContainer></div></section>
-      <section className="rounded bg-white dark:bg-slate-800 p-4 shadow"><h2 className="font-semibold mb-2">Team</h2>
-        {users.isLoading ? 'Loading...' : users.error ? 'No access' : <ul>{users.data?.map((u) => <li key={u.id}>{u.fullName} - {u.email}</li>)}</ul>}</section>
-    </div></div>;
+  const me = useAuth((s) => s.me);
+  const canReports = me?.permissions.includes('reports:read');
+  const dash = useQuery({ queryKey: ['dash'], queryFn: () => api<Dash>('/reports/dashboard'), enabled: !!canReports });
+  const byDay = useQuery({ queryKey: ['sales-by-day'], queryFn: () => api<{ day: string; total: number; invoices: number }[]>('/reports/sales-by-day'), enabled: !!canReports });
+
+  if (!canReports) return <p>Welcome, {me?.fullName}. Ask an owner or admin for the reports permission to see the dashboard.</p>;
+  if (dash.isLoading) return <p>Loading...</p>;
+  if (dash.error) return <p role="alert" className="text-red-600">{(dash.error as Error).message}</p>;
+  const d = dash.data!;
+
+  return <div className="space-y-6">
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <Card label="Invoiced sales" value={fmt(d.sales.invoiced)} />
+      <Card label="Outstanding" value={fmt(d.sales.outstanding)} />
+      <Card label="Net income" value={fmt(d.finance.netIncome)} />
+      <Card label="Stock value (at cost)" value={fmt(d.inventory.stockValueAtCost)} />
+      <Card label="Invoices" value={d.sales.invoices} />
+      <Card label="Low stock lines" value={d.inventory.lowStockLines} />
+      <Card label="Customers" value={d.counts.customers} />
+      <Card label="Employees" value={d.counts.employees} />
+    </div>
+    <section className="rounded bg-white p-4 shadow dark:bg-slate-800">
+      <h2 className="mb-2 font-semibold">Sales per day (last 30 days)</h2>
+      <div style={{ height: 240 }}><ResponsiveContainer>
+        <BarChart data={byDay.data ?? []}><XAxis dataKey="day" /><YAxis /><Tooltip /><Bar dataKey="total" fill="#4f46e5" /></BarChart>
+      </ResponsiveContainer></div>
+    </section>
+  </div>;
 }

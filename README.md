@@ -1,8 +1,8 @@
 # Nexus ERP
 
-A multi-tenant ERP backend with a minimal frontend. Built as a learning project with the help of AI tools; I am going through the code to understand and be able to explain every part.
+A multi-tenant ERP with a full web UI. Built as a learning project with the help of AI tools; I am going through the code to understand and be able to explain every part.
 
-**Status: backend phases 1-10 done and tested. Frontend is minimal.**
+**Status: backend phases 1-10 done and tested; phase 11 added the complete frontend for every module.**
 
 ## What works (backend, 83 end-to-end tests on a real PostgreSQL)
 - Auth: register, login, JWT access + refresh rotation with reuse detection, argon2 hashing, account lockout, email verification and password reset (tokens only logged, see below), sessions
@@ -15,14 +15,21 @@ A multi-tenant ERP backend with a minimal frontend. Built as a learning project 
 - HR: attendance, leaves, payroll
 - Reports: dashboard numbers, sales by day, low stock, top products, CSV export (invoices, stock, payroll) with CSV-injection protection
 
-Stack: NestJS 11, TypeScript, PostgreSQL, Prisma 6, Jest + Supertest. Frontend: React, Vite, Tailwind.
+Stack: NestJS 11, TypeScript, PostgreSQL, Prisma 6, Jest + Supertest. Frontend: React 19, Vite, Tailwind, TanStack Query, Recharts, Zustand.
+
+## What works (frontend)
+- Sidebar app with a page for every module: inventory (products, categories, warehouses, stock movements), procurement (suppliers, purchase orders, receiving), sales (customers, orders, invoices, returns), finance (chart of accounts, journal with balance check, expenses, payments, trial balance, income statement), manufacturing (BOMs, production orders), HR (employees, attendance, leaves, payroll), reports (charts, low stock, top products, CSV downloads), settings (organization, branches, departments, users & roles, invites, audit log)
+- Permission-aware navigation: links and buttons hide when the signed-in user lacks the permission (the API still enforces it)
+- Access token in memory, refresh token in an httpOnly cookie; concurrent refreshes share one request so token rotation cannot log the user out by accident
+- Verified by a headless-Chrome smoke test: register through the form, create a product, all 29 routes render with zero console errors
 
 ## Not done (honest list)
-- Frontend only has login/register and a basic dashboard. No screens for phases 3-9, no dark mode, no Arabic/RTL, no Playwright tests
+- Frontend is English only: no Arabic/RTL, no dark-mode toggle (follows the OS), no automated Playwright tests
+- The users & roles screen cannot show which roles a user currently has (no API for it yet)
 - Docker files are written but were not tested
 - Email sending is a stub (tokens are logged, nothing is sent)
 - No tax, multi-currency or period close; cost = product cost price (no moving average); manufacturing does not post to accounting
-- Reports are API-only (no charts or screens); export is CSV, not .xlsx or PDF
+- Report export is CSV, not .xlsx or PDF
 - No WebSockets, background jobs (BullMQ/Redis), advanced search or import/export
 - Auth cookie is SameSite=Strict: frontend and API need the same parent domain, or switch to SameSite=None over HTTPS
 - Not deployed yet
