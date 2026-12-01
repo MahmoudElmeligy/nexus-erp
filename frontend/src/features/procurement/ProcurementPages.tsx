@@ -9,11 +9,13 @@ import { Badge, Btn, DataTable, ErrText, Field, Modal, PageHead, Pager, fmt, fmt
 export function SuppliersPage() {
   const qc = useQueryClient();
   const canManage = useCan('suppliers:manage');
+  const [search, setSearch] = useState('');
   const [editing, setEditing] = useState<Supplier | null | 'new'>(null);
-  const suppliers = useQuery({ queryKey: ['suppliers'], queryFn: () => api<Supplier[]>('/suppliers') });
+  const suppliers = useQuery({ queryKey: ['suppliers', search], queryFn: () => api<Supplier[]>(`/suppliers${search ? `?search=${encodeURIComponent(search)}` : ''}`) });
   const remove = useMutation({ mutationFn: (id: string) => api(`/suppliers/${id}`, { method: 'DELETE' }), onSuccess: () => qc.invalidateQueries({ queryKey: ['suppliers'] }) });
   return <div>
     <PageHead title="Suppliers">{canManage && <Btn onClick={() => setEditing('new')}>New supplier</Btn>}</PageHead>
+    <input className={`${inputCls} mb-3 max-w-xs`} placeholder="Search by name, email or phone" value={search} onChange={(e) => setSearch(e.target.value)} />
     <DataTable rows={suppliers.data} cols={[
       { head: 'Name', cell: (s) => s.name },
       { head: 'Email', cell: (s) => s.email ?? '-' },

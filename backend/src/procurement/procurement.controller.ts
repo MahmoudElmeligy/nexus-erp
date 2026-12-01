@@ -19,6 +19,7 @@ class PoDto {
 class ReceiptItemDto { @IsString() poItemId: string; @IsNumber({ maxDecimalPlaces: 3 }) @IsPositive() quantity: number; }
 class ReceiptDto { @IsString() warehouseId: string; @IsArray() @ArrayMinSize(1) @ValidateNested({ each: true }) @Type(() => ReceiptItemDto) items: ReceiptItemDto[]; }
 class ListQuery { @IsOptional() @Type(() => Number) @IsInt() @Min(1) page?: number; @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(100) pageSize?: number; @IsOptional() @IsString() status?: string; }
+class SupplierQuery { @IsOptional() @IsString() search?: string; }
 
 const n = (d: any) => (d === null || d === undefined ? d : Number(d));
 const poView = (po: any) => ({ ...po, total: n(po.total), items: po.items?.map((i: any) => ({ ...i, quantity: n(i.quantity), receivedQuantity: n(i.receivedQuantity), unitCost: n(i.unitCost) })) });
@@ -29,7 +30,11 @@ export class ProcurementController {
 
   // ---------- suppliers ----------
   @Get('suppliers') @RequirePermissions('suppliers:read')
-  suppliers(@CurrentUser() u: AuthUser) { return this.prisma.supplier.findMany({ where: { organizationId: u.organizationId, deletedAt: null }, orderBy: { name: 'asc' } }); }
+  suppliers(@CurrentUser() u: AuthUser, @Query() q: SupplierQuery) {
+    const where: any = { organizationId: u.organizationId, deletedAt: null };
+    if (q.search) where.OR = ['name', 'email', 'phone'].map((f) => ({ [f]: { contains: q.search, mode: 'insensitive' } }));
+    return this.prisma.supplier.findMany({ where, orderBy: { name: 'asc' }, take: 500 });
+  }
 
   @Post('suppliers') @RequirePermissions('suppliers:manage')
   createSupplier(@CurrentUser() u: AuthUser, @Body() dto: SupplierDto) { return this.prisma.supplier.create({ data: { ...dto, organizationId: u.organizationId } }); }

@@ -17,6 +17,7 @@ class ConfirmDto { @IsString() warehouseId: string; }
 class ReturnItemDto { @IsString() soItemId: string; @IsNumber({ maxDecimalPlaces: 3 }) @IsPositive() quantity: number; }
 class ReturnDto { @IsString() warehouseId: string; @IsOptional() @IsString() @Length(1, 200) reason?: string; @IsArray() @ArrayMinSize(1) @ValidateNested({ each: true }) @Type(() => ReturnItemDto) items: ReturnItemDto[]; }
 class ListQuery { @IsOptional() @Type(() => Number) @IsInt() @Min(1) page?: number; @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(100) pageSize?: number; @IsOptional() @IsString() status?: string; }
+class CustomerQuery { @IsOptional() @IsString() search?: string; }
 
 const n = (d: any) => (d === null || d === undefined ? d : Number(d));
 const soView = (o: any) => ({ ...o, total: n(o.total), items: o.items?.map((i: any) => ({ ...i, quantity: n(i.quantity), unitPrice: n(i.unitPrice), returnedQuantity: n(i.returnedQuantity) })), invoice: o.invoice ? { ...o.invoice, total: n(o.invoice.total), paidAmount: n(o.invoice.paidAmount) } : o.invoice });
@@ -27,7 +28,11 @@ export class SalesController {
 
   // ---------- customers ----------
   @Get('customers') @RequirePermissions('customers:read')
-  customers(@CurrentUser() u: AuthUser) { return this.prisma.customer.findMany({ where: { organizationId: u.organizationId, deletedAt: null }, orderBy: { name: 'asc' } }); }
+  customers(@CurrentUser() u: AuthUser, @Query() q: CustomerQuery) {
+    const where: any = { organizationId: u.organizationId, deletedAt: null };
+    if (q.search) where.OR = ['name', 'email', 'phone'].map((f) => ({ [f]: { contains: q.search, mode: 'insensitive' } }));
+    return this.prisma.customer.findMany({ where, orderBy: { name: 'asc' }, take: 500 });
+  }
 
   @Post('customers') @RequirePermissions('customers:manage')
   createCustomer(@CurrentUser() u: AuthUser, @Body() dto: CustomerDto) { return this.prisma.customer.create({ data: { ...dto, organizationId: u.organizationId } }); }

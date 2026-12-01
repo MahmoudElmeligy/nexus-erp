@@ -119,4 +119,20 @@ describe('Procurement', () => {
     await http().post(`/purchase-orders/${po.id}/receive`).set(auth(l)).send({ warehouseId: wh.id, items: [{ poItemId: po.items.find((i: any) => i.productId === p1.id).id, quantity: 1 }] }).expect(403);
     await http().post('/suppliers').set(auth(l)).send({ name: 'Nope Co' }).expect(403);
   });
+
+  it('supplier search matches name, email or phone, case-insensitive, tenant-scoped', async () => {
+    const { t } = await setup('Sup Search Co');
+    await http().post('/suppliers').set(auth(t)).send({ name: 'Alpha Parts', email: 'orders@alpha.example', phone: '0300' }).expect(201);
+    await http().post('/suppliers').set(auth(t)).send({ name: 'Beta Supply', email: 'hello@beta.example', phone: '0400' }).expect(201);
+    const all = (await http().get('/suppliers').set(auth(t)).expect(200)).body;
+    expect(all.length).toBe(3);
+    const byName = (await http().get('/suppliers?search=alpha').set(auth(t)).expect(200)).body;
+    expect(byName.map((x: any) => x.name)).toEqual(['Alpha Parts']);
+    const byEmail = (await http().get('/suppliers?search=BETA.EXAMPLE').set(auth(t)).expect(200)).body;
+    expect(byEmail.map((x: any) => x.name)).toEqual(['Beta Supply']);
+    const none = (await http().get('/suppliers?search=nosuchthing').set(auth(t)).expect(200)).body;
+    expect(none).toEqual([]);
+    const other = await registerCompany(app, 'Other Sup Co');
+    expect((await http().get('/suppliers?search=alpha').set(auth(other.accessToken)).expect(200)).body).toEqual([]);
+  });
 });

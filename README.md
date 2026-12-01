@@ -2,7 +2,7 @@
 
 A multi-tenant ERP with a full web UI. Built as a learning project with the help of AI tools; I am going through the code to understand and be able to explain every part.
 
-**Status: backend phases 1-10 done and tested; phase 11 added the complete frontend for every module.**
+**Status: phases 1-11 done and tested (backend + complete frontend for every module); phase 12 added list search (customers, suppliers, employees) and invoice CSV export from the invoices screen. 85 end-to-end tests pass.**
 
 ## What works (backend, 83 end-to-end tests on a real PostgreSQL)
 - Auth: register, login, JWT access + refresh rotation with reuse detection, argon2 hashing, account lockout, email verification and password reset (tokens only logged, see below), sessions

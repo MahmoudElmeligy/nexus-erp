@@ -1,6 +1,6 @@
 import { FormEvent, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { api } from '../../services/api';
+import { api, downloadFile } from '../../services/api';
 import { Customer, Invoice, Paged, Product, SalesOrder, Warehouse } from '../../services/types';
 import { Badge, Btn, DataTable, ErrText, Field, Modal, PageHead, Pager, fmt, fmtDate, inputCls, toStr, useCan } from '../../components/ui';
 
@@ -9,11 +9,13 @@ import { Badge, Btn, DataTable, ErrText, Field, Modal, PageHead, Pager, fmt, fmt
 export function CustomersPage() {
   const qc = useQueryClient();
   const canManage = useCan('customers:manage');
+  const [search, setSearch] = useState('');
   const [editing, setEditing] = useState<Customer | null | 'new'>(null);
-  const customers = useQuery({ queryKey: ['customers'], queryFn: () => api<Customer[]>('/customers') });
+  const customers = useQuery({ queryKey: ['customers', search], queryFn: () => api<Customer[]>(`/customers${search ? `?search=${encodeURIComponent(search)}` : ''}`) });
   const remove = useMutation({ mutationFn: (id: string) => api(`/customers/${id}`, { method: 'DELETE' }), onSuccess: () => qc.invalidateQueries({ queryKey: ['customers'] }) });
   return <div>
     <PageHead title="Customers">{canManage && <Btn onClick={() => setEditing('new')}>New customer</Btn>}</PageHead>
+    <input className={`${inputCls} mb-3 max-w-xs`} placeholder="Search by name, email or phone" value={search} onChange={(e) => setSearch(e.target.value)} />
     <DataTable rows={customers.data} cols={[
       { head: 'Name', cell: (c) => c.name },
       { head: 'Email', cell: (c) => c.email ?? '-' },
@@ -161,12 +163,15 @@ function ReturnForm({ invoice, warehouses, products, onClose }: { invoice: Invoi
 
 export function InvoicesPage() {
   const canReturn = useCan('sales:return');
+  const canExport = useCan('reports:read');
   const [returning, setReturning] = useState<Invoice | null>(null);
+  const [exportError, setExportError] = useState('');
   const invoices = useQuery({ queryKey: ['invoices'], queryFn: () => api<Invoice[]>('/invoices') });
   const warehouses = useQuery({ queryKey: ['warehouses'], queryFn: () => api<Warehouse[]>('/warehouses') });
   const products = useQuery({ queryKey: ['products-all'], queryFn: () => api<Paged<Product>>('/products?pageSize=100') });
   return <div>
-    <PageHead title="Invoices" />
+    <PageHead title="Invoices">{canExport && <Btn variant="ghost" onClick={() => { setExportError(''); downloadFile('/reports/export/invoices', 'invoices.csv').catch((e) => setExportError((e as Error).message)); }}>Export CSV</Btn>}</PageHead>
+    <ErrText error={exportError} />
     <DataTable rows={invoices.data} cols={[
       { head: '#', cell: (i) => i.number },
       { head: 'Status', cell: (i) => <Badge status={i.status} /> },

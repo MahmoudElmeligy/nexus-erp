@@ -126,4 +126,22 @@ describe('Sales', () => {
     await http().post(`/sales-orders/${so.id}/confirm`).set(auth(l)).send({ warehouseId: 'x' }).expect(403);
     await http().post('/customers').set(auth(l)).send({ name: 'Nope Co' }).expect(403);
   });
+
+  it('customer search matches name, email or phone, case-insensitive, tenant-scoped', async () => {
+    const { t } = await setup('Search Co');
+    await http().post('/customers').set(auth(t)).send({ name: 'Delta Trading', email: 'sales@delta.example', phone: '0100' }).expect(201);
+    await http().post('/customers').set(auth(t)).send({ name: 'Zeta Industries', email: 'hi@zeta.example', phone: '0200' }).expect(201);
+    const all = (await http().get('/customers').set(auth(t)).expect(200)).body;
+    expect(all.length).toBe(3);
+    const byName = (await http().get('/customers?search=delta').set(auth(t)).expect(200)).body;
+    expect(byName.map((c: any) => c.name)).toEqual(['Delta Trading']);
+    const byEmail = (await http().get('/customers?search=ZETA.EXAMPLE').set(auth(t)).expect(200)).body;
+    expect(byEmail.map((c: any) => c.name)).toEqual(['Zeta Industries']);
+    const byPhone = (await http().get('/customers?search=0200').set(auth(t)).expect(200)).body;
+    expect(byPhone.map((c: any) => c.name)).toEqual(['Zeta Industries']);
+    const none = (await http().get('/customers?search=nosuchthing').set(auth(t)).expect(200)).body;
+    expect(none).toEqual([]);
+    const other = await registerCompany(app, 'Other Search Co');
+    expect((await http().get('/customers?search=delta').set(auth(other.accessToken)).expect(200)).body).toEqual([]);
+  });
 });

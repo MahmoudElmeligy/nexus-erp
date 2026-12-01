@@ -36,13 +36,15 @@ export function EmployeesPage() {
   const qc = useQueryClient();
   const canManage = useCan('employees:manage');
   const [page, setPage] = useState(1);
+  const [search, setSearch] = useState('');
   const [editing, setEditing] = useState<Employee | null | 'new'>(null);
-  const employees = useQuery({ queryKey: ['employees', page], queryFn: () => api<Paged<Employee>>(`/employees?page=${page}&pageSize=20`) });
+  const employees = useQuery({ queryKey: ['employees', page, search], queryFn: () => api<Paged<Employee>>(`/employees?page=${page}&pageSize=20&search=${encodeURIComponent(search)}`) });
   const branches = useQuery({ queryKey: ['branches'], queryFn: () => api<Branch[]>('/branches'), enabled: useCan('branches:read') });
   const departments = useQuery({ queryKey: ['departments'], queryFn: () => api<Department[]>('/departments'), enabled: useCan('departments:read') });
   const remove = useMutation({ mutationFn: (id: string) => api(`/employees/${id}`, { method: 'DELETE' }), onSuccess: () => qc.invalidateQueries({ queryKey: ['employees'] }) });
   return <div>
     <PageHead title="Employees">{canManage && <Btn onClick={() => setEditing('new')}>New employee</Btn>}</PageHead>
+    <input className={`${inputCls} mb-3 max-w-xs`} placeholder="Search by name or email" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
     <DataTable rows={employees.data?.items} cols={[
       { head: 'Name', cell: (e) => e.fullName },
       { head: 'Job title', cell: (e) => e.jobTitle ?? '-' },
