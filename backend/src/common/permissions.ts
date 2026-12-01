@@ -45,12 +45,13 @@ export const PERMISSIONS: Record<string, string> = {
   'leaves:approve': 'Approve or reject leave requests',
   'payroll:read': 'View payroll',
   'payroll:manage': 'Run and pay payroll',
+  'reports:read': 'View dashboards and export reports (CSV)',
 };
 
 // Default roles created for every new company.
 export const DEFAULT_ROLES: Record<string, string[]> = {
   Owner: Object.keys(PERMISSIONS),
-  Admin: ['users:read', 'users:manage', 'roles:read', 'audit:read', 'organization:read', 'branches:read', 'branches:manage', 'departments:read', 'departments:manage', 'employees:read', 'employees:manage', 'invites:manage', 'products:read', 'products:manage', 'warehouses:read', 'warehouses:manage', 'stock:read', 'stock:adjust', 'suppliers:read', 'suppliers:manage', 'purchasing:read', 'purchasing:manage', 'purchasing:receive', 'customers:read', 'customers:manage', 'sales:read', 'sales:manage', 'sales:confirm', 'sales:return', 'finance:read', 'expenses:manage', 'payments:manage', 'manufacturing:read', 'manufacturing:manage', 'manufacturing:produce', 'attendance:manage', 'leaves:read', 'leaves:request', 'leaves:approve'],
+  Admin: ['users:read', 'users:manage', 'roles:read', 'audit:read', 'organization:read', 'branches:read', 'branches:manage', 'departments:read', 'departments:manage', 'employees:read', 'employees:manage', 'invites:manage', 'products:read', 'products:manage', 'warehouses:read', 'warehouses:manage', 'stock:read', 'stock:adjust', 'suppliers:read', 'suppliers:manage', 'purchasing:read', 'purchasing:manage', 'purchasing:receive', 'customers:read', 'customers:manage', 'sales:read', 'sales:manage', 'sales:confirm', 'sales:return', 'finance:read', 'expenses:manage', 'payments:manage', 'manufacturing:read', 'manufacturing:manage', 'manufacturing:produce', 'attendance:manage', 'leaves:read', 'leaves:request', 'leaves:approve', 'reports:read'],
   Member: ['organization:read', 'branches:read', 'departments:read', 'products:read', 'warehouses:read', 'stock:read'],
 };
 

@@ -19,6 +19,7 @@ import { FinanceController } from './finance/finance.controller';
 import { FinanceService } from './finance/finance.service';
 import { ManufacturingController } from './manufacturing/manufacturing.controller';
 import { HrController } from './hr/hr.controller';
+import { ReportsController } from './reports/reports.controller';
 import { HealthController } from './health.controller';
 
 @Module({
@@ -26,7 +27,7 @@ import { HealthController } from './health.controller';
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: process.env.NODE_ENV === 'test' ? 10_000 : 120 }]),
     PrismaModule, CommonModule, MailModule, AuthModule,
   ],
-  controllers: [UsersController, RbacController, OrganizationsController, InvitesController, EmployeesController, InventoryController, ProcurementController, SalesController, FinanceController, ManufacturingController, HrController, HealthController],
+  controllers: [UsersController, RbacController, OrganizationsController, InvitesController, EmployeesController, InventoryController, ProcurementController, SalesController, FinanceController, ManufacturingController, HrController, ReportsController, HealthController],
   providers: [
     StockService,
     FinanceService,
