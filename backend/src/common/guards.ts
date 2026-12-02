@@ -29,6 +29,14 @@ export class JwtAuthGuard implements CanActivate {
     });
     if (!member || member.user.deletedAt) throw new UnauthorizedException('Account no longer active');
 
+    // DEMO_MODE=true: the shared demo account cannot change credentials, roles, invites or org settings.
+    // Sales, stock and other business actions are unaffected.
+    if (process.env.DEMO_MODE === 'true' && member.user.email === (process.env.DEMO_EMAIL ?? 'demo@nexus-erp-demo.dev').toLowerCase()
+      && !['GET', 'HEAD', 'OPTIONS'].includes(req.method)
+      && /^\/(roles|users|invites|organization|auth\/sessions)(\/|$|\?)/.test(req.originalUrl ?? req.url)) {
+      throw new ForbiddenException('Disabled on the demo account');
+    }
+
     const rows = await this.prisma.userRole.findMany({
       where: { userId: payload.sub, organizationId: payload.org },
       select: { role: { select: { rolePermissions: { select: { permission: { select: { code: true } } } } } } },
