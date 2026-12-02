@@ -31,6 +31,7 @@
    - `NODE_ENV` = `production`
    - `CORS_ORIGIN` = رابط الواجهة من الخطوة 3 (مثل `https://nexus-erp-web.onrender.com`)
    - `COOKIE_SAMESITE` = `none` (لأن الواجهة والخادم على نطاقين مختلفين؛ انظر قسم الكوكيز أدناه)
+   - `MAIL_MODE` = `none` (يريح مقلد البريد فلا تُطبع الرموز في السجلات على النسخة العامة)
 5. Deploy. رابط الخادم سيكون مثل `https://nexus-erp-api.onrender.com`. تحقق من `/docs` (وثائق Swagger) بعد التشغيل.
 
 ## 3) الواجهة (Render Static Site)
