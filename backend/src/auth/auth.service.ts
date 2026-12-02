@@ -71,9 +71,11 @@ export class AuthService {
     // Same error for unknown email and wrong password: do not reveal which emails exist.
     const bad = new UnauthorizedException('Invalid email or password');
     if (!user || user.deletedAt) { await argon2.hash(password).catch(() => 0); throw bad; }
-    if (user.lockedUntil && user.lockedUntil > new Date()) throw new UnauthorizedException('Account temporarily locked. Try again later.');
+    if (user.lockedUntil && user.lockedUntil > new Date() && !(process.env.DEMO_MODE === 'true' && user.email === (process.env.DEMO_EMAIL ?? 'demo@nexus-erp-demo.dev').toLowerCase())) throw new UnauthorizedException('Account temporarily locked. Try again later.');
     if (!(await argon2.verify(user.passwordHash, password))) {
       const failed = user.failedLogins + 1;
+      // Demo account is never locked out by strangers' wrong guesses (the per-IP throttle still applies).
+      if (process.env.DEMO_MODE === 'true' && user.email === (process.env.DEMO_EMAIL ?? 'demo@nexus-erp-demo.dev').toLowerCase()) throw bad;
       await this.prisma.user.update({ where: { id: user.id }, data: failed >= MAX_FAILED
         ? { failedLogins: 0, lockedUntil: new Date(Date.now() + LOCK_MINUTES * 60_000) } : { failedLogins: failed } });
       await this.audit.log({ userId: user.id, action: 'auth.login_failed', ip: meta.ip });
@@ -157,6 +159,7 @@ export class AuthService {
   async requestPasswordReset(email: string) {
     const user = await this.prisma.user.findUnique({ where: { email: email.toLowerCase() } });
     if (!user) return; // always same response
+    if (process.env.DEMO_MODE === 'true' && user.email === (process.env.DEMO_EMAIL ?? 'demo@nexus-erp-demo.dev').toLowerCase()) return; // demo account: no reset tokens
     const token = newToken();
     await this.prisma.oneTimeToken.create({ data: { userId: user.id, purpose: 'reset_password', tokenHash: sha256(token), expiresAt: new Date(Date.now() + 3600_000) } });
     this.mail.send(user.email, 'Reset your Nexus ERP password', token);
@@ -164,6 +167,10 @@ export class AuthService {
 
   async resetPassword(token: string, newPassword: string) {
     const row = await this.consumeToken(token, 'reset_password');
+    if (process.env.DEMO_MODE === 'true') {
+      const u = await this.prisma.user.findUnique({ where: { id: row.userId } });
+      if (u?.email === (process.env.DEMO_EMAIL ?? 'demo@nexus-erp-demo.dev').toLowerCase()) throw new BadRequestException('Invalid or expired token');
+    }
     await this.prisma.$transaction([
       this.prisma.user.update({ where: { id: row.userId }, data: { passwordHash: await argon2.hash(newPassword), failedLogins: 0, lockedUntil: null } }),
       // Password changed: kill every session.
